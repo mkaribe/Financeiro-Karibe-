@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karibe — Sistema de Caixa</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="login-page">
+
+<!-- ═══════════════════════════ LOGIN ═══════════════════════════ -->
+<div id="login-screen" class="login-container">
+    <div class="login-card">
+        <div class="login-logo">
+            <div class="logo-icon"><i class="fas fa-cash-register"></i></div>
+            <h1>KARIBE</h1>
+            <p>Sistema de Fluxo de Caixa</p>
+        </div>
+        <form id="login-form" onsubmit="fazerLogin(event)">
+            <div class="form-group">
+                <label><i class="fas fa-user"></i> Usuário</label>
+                <input type="text" id="login-usuario" placeholder="Digite seu usuário" required autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-lock"></i> Senha</label>
+                <div class="input-senha">
+                    <input type="password" id="login-senha" placeholder="Digite sua senha" required autocomplete="current-password">
+                    <button type="button" onclick="toggleSenha()" class="btn-eye"><i class="fas fa-eye" id="eye-icon"></i></button>
+                </div>
+            </div>
+            <div id="login-erro" class="login-erro hidden"><i class="fas fa-exclamation-circle"></i> Usuário ou senha incorretos!</div>
+            <button type="submit" class="btn-login"><i class="fas fa-sign-in-alt"></i> Entrar</button>
+        </form>
+        <p class="login-info">Acesso restrito — Karibe © 2024</p>
+    </div>
+</div>
+
+<!-- ═══════════════════════════ APP ═══════════════════════════ -->
+<div id="app" class="hidden">
+
+    <!-- SIDEBAR -->
+    <nav id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <i class="fas fa-cash-register"></i>
+                <span>KARIBE</span>
+            </div>
+            <button class="sidebar-close" onclick="toggleSidebar()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="sidebar-user">
+            <div class="user-avatar"><i class="fas fa-user-circle"></i></div>
+            <div>
+                <div id="sidebar-nome" class="user-name">Administrador</div>
+                <div id="sidebar-perfil" class="user-role">Admin</div>
+            </div>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="#" onclick="navegarPara('dashboard')" id="menu-dashboard" class="menu-item active">
+                <i class="fas fa-tachometer-alt"></i><span>Dashboard</span>
+            </a></li>
+            <li class="menu-section-label">FINANCEIRO</li>
+            <li><a href="#" onclick="navegarPara('saidas')" id="menu-saidas" class="menu-item">
+                <i class="fas fa-arrow-circle-down"></i><span>Lançar Saída</span>
+            </a></li>
+            <li><a href="#" onclick="navegarPara('historico-saidas')" id="menu-historico-saidas" class="menu-item">
+                <i class="fas fa-list-alt"></i><span>Histórico de Saídas</span>
+            </a></li>
+            <li><a href="#" onclick="navegarPara('transferencias')" id="menu-transferencias" class="menu-item">
+                <i class="fas fa-exchange-alt"></i><span>Transferências</span>
+            </a></li>
+            <li><a href="#" onclick="navegarPara('contas')" id="menu-contas" class="menu-item">
+                <i class="fas fa-wallet"></i><span>Contas</span>
+            </a></li>
+            <li class="menu-section-label">CAIXAS</li>
+            <li><a href="#" onclick="navegarPara('caixa')" id="menu-caixa" class="menu-item">
+                <i class="fas fa-cash-register"></i><span>Lançar Caixa</span>
+            </a></li>
+            <li><a href="#" onclick="navegarPara('historico')" id="menu-historico" class="menu-item">
+                <i class="fas fa-history"></i><span>Histórico de Caixas</span>
+            </a></li>
+            <li><a href="#" onclick="navegarPara('relatorio')" id="menu-relatorio" class="menu-item">
+                <i class="fas fa-chart-bar"></i><span>Relatório Mensal</span>
+            </a></li>
+            <li class="menu-section-label">GESTÃO</li>
+            <li><a href="#" onclick="navegarPara('funcionarias')" id="menu-funcionarias" class="menu-item">
+                <i class="fas fa-users"></i><span>Funcionárias</span>
+            </a></li>
+            <li><a href="#" onclick="navegarPara('boletos')" id="menu-boletos" class="menu-item">
+                <i class="fas fa-file-invoice-dollar"></i><span>Boletos</span>
+                <span id="badge-boletos" class="badge hidden">0</span>
+            </a></li>
+            <li><a href="#" onclick="navegarPara('categorias')" id="menu-categorias" class="menu-item">
+                <i class="fas fa-tags"></i><span>Categorias</span>
+            </a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button onclick="fazerLogout()" class="btn-logout">
+                <i class="fas fa-sign-out-alt"></i><span>Sair</span>
+            </button>
+        </div>
+    </nav>
+
+    <div id="overlay" class="overlay hidden" onclick="toggleSidebar()"></div>
+
+    <!-- MAIN -->
+    <main class="main-content">
+        <header class="topbar">
+            <button class="btn-menu" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+            <h2 id="page-title">Dashboard</h2>
+            <div class="topbar-right">
+                <div id="alerta-boletos-top" class="alerta-boletos hidden">
+                    <i class="fas fa-bell"></i>
+                    <span id="alerta-count">0</span> boleto(s) vencendo!
+                </div>
+            </div>
+        </header>
+
+        <div class="page-content">
+
+            <!-- ── DASHBOARD ── -->
+            <section id="page-dashboard" class="page active">
+
+                <!-- Saldos das contas -->
+                <div id="cards-contas" class="contas-grid"></div>
+
+                <!-- Stats do dia -->
+                <div class="dashboard-grid">
+                    <div class="card-stat green">
+                        <div class="stat-icon"><i class="fas fa-arrow-up"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-label">Entradas Hoje</div>
+                            <div class="stat-value" id="dash-entradas-hoje">R$ 0,00</div>
+                        </div>
+                    </div>
+                    <div class="card-stat red">
+                        <div class="stat-icon"><i class="fas fa-arrow-down"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-label">Saídas Hoje</div>
+                            <div class="stat-value" id="dash-saidas-hoje">R$ 0,00</div>
+                        </div>
+                    </div>
+                    <div class="card-stat blue">
+                        <div class="stat-icon"><i class="fas fa-wallet"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-label">Saldo Total</div>
+                            <div class="stat-value" id="dash-saldo-total">R$ 0,00</div>
+                        </div>
+                    </div>
+                    <div class="card-stat orange">
+                        <div class="stat-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-label">Boletos Pendentes</div>
+                            <div class="stat-value" id="dash-boletos-pendentes">R$ 0,00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="alertas-vencimento" class="alertas-container hidden"></div>
+
+                <div class="dash-grid-2">
+                    <div class="card">
+                        <div class="card-header"><h3><i class="fas fa-chart-line"></i> Entradas x Saídas (Mês)</h3></div>
+                        <div class="chart-container"><canvas id="chart-entradas"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3><i class="fas fa-chart-pie"></i> Saídas por Categoria</h3></div>
+                        <div class="chart-container"><canvas id="chart-saidas"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-history"></i> Últimas Saídas</h3></div>
+                    <div id="ultimas-saidas-dash" class="table-wrapper"><p class="empty-msg">Nenhuma saída registrada.</p></div>
+                </div>
+            </section>
+
+            <!-- ── LANÇAR SAÍDA ── -->
+            <section id="page-saidas" class="page hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-plus-circle"></i> Nova Saída</h3>
+                    </div>
+                    <form id="form-saida" onsubmit="salvarSaida(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label><i class="fas fa-calendar"></i> Data</label>
+                                <input type="date" id="sa-data" required>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-dollar-sign"></i> Valor (R$)</label>
+                                <input type="number" id="sa-valor" step="0.01" min="0.01" placeholder="0,00" required>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-tag"></i> Categoria</label>
+                                <select id="sa-categoria" required onchange="onCategoriaChange()">
+                                    <option value="">Selecione...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-align-left"></i> Descrição</label>
+                                <input type="text" id="sa-descricao" placeholder="Descreva a saída" required>
+                            </div>
+                            <div class="form-group" id="campo-funcionaria" style="display:none">
+                                <label><i class="fas fa-user-tag"></i> Funcionária <span class="obrigatorio">*obrigatório</span></label>
+                                <select id="sa-funcionaria">
+                                    <option value="">Selecione a funcionária</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-wallet"></i> Conta de Origem</label>
+                                <select id="sa-conta" required>
+                                    <option value="">Selecione a conta</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Alerta vale -->
+                        <div id="alerta-vale" class="vale-alert hidden">
+                            <i class="fas fa-info-circle"></i>
+                            <div>
+                                <strong>Vale Funcionária detectado!</strong><br>
+                                Esta saída irá gerar um vale na ficha da funcionária selecionada e será descontado do salário do próximo mês.
+                            </div>
+                        </div>
+
+                        <!-- Comprovantes -->
+                        <div class="upload-section">
+                            <div class="upload-section-title">
+                                <i class="fas fa-paperclip"></i> Comprovantes
+                                <span class="upload-hint">Imagem (JPG, PNG) ou PDF — múltiplos arquivos permitidos</span>
+                            </div>
+                            <div class="upload-area" id="upload-saida-area" onclick="triggerUpload('upload-saida-input')" ondragover="dragOver(event)" ondrop="dropFiles(event,'upload-saida-input','preview-saida')">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span>Clique ou arraste arquivos aqui</span>
+                            </div>
+                            <input type="file" id="upload-saida-input" multiple accept="image/*,application/pdf" style="display:none" onchange="onFilesSelected(this,'preview-saida')">
+                            <div id="preview-saida" class="upload-previews"></div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" onclick="limparFormSaida()" class="btn-secondary">
+                                <i class="fas fa-eraser"></i> Limpar
+                            </button>
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-save"></i> Registrar Saída
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ── HISTÓRICO DE SAÍDAS ── -->
+            <section id="page-historico-saidas" class="page hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-list-alt"></i> Histórico de Saídas</h3>
+                        <div class="filtros">
+                            <input type="date" id="hs-data-inicio" onchange="filtrarHistoricoSaidas()">
+                            <input type="date" id="hs-data-fim" onchange="filtrarHistoricoSaidas()">
+                            <select id="hs-categoria" onchange="filtrarHistoricoSaidas()">
+                                <option value="">Todas categorias</option>
+                            </select>
+                            <select id="hs-conta" onchange="filtrarHistoricoSaidas()">
+                                <option value="">Todas as contas</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="historico-saidas-lista" class="table-wrapper"><p class="empty-msg">Carregando...</p></div>
+                    <div id="total-hist-saidas" class="total-rodape hidden"></div>
+                </div>
+            </section>
+
+            <!-- ── TRANSFERÊNCIAS ── -->
+            <section id="page-transferencias" class="page hidden">
+                <div class="transferencias-layout">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-exchange-alt"></i> Nova Transferência / Depósito</h3>
+                        </div>
+                        <form id="form-transferencia" onsubmit="salvarTransferencia(event)">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label><i class="fas fa-calendar"></i> Data</label>
+                                    <input type="date" id="tr-data" required>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-dollar-sign"></i> Valor (R$)</label>
+                                    <input type="number" id="tr-valor" step="0.01" min="0.01" placeholder="0,00" required>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-arrow-right"></i> Conta de Origem</label>
+                                    <select id="tr-origem" required onchange="validarContasTransf()">
+                                        <option value="">Selecione</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-arrow-left"></i> Conta de Destino</label>
+                                    <select id="tr-destino" required onchange="validarContasTransf()">
+                                        <option value="">Selecione</option>
+                                    </select>
+                                </div>
+                                <div class="form-group full-width">
+                                    <label><i class="fas fa-comment"></i> Descrição</label>
+                                    <input type="text" id="tr-descricao" placeholder="Ex: Depósito, Transferência para caixa...">
+                                </div>
+                            </div>
+
+                            <div id="aviso-tranf" class="vale-alert hidden" style="border-color:#0284c7;background:#eff6ff">
+                                <i class="fas fa-info-circle" style="color:#0284c7"></i>
+                                <div style="color:#1e3a5f">
+                                    <strong>Movimentação entre contas</strong><br>
+                                    O valor será <strong>descontado da conta de origem</strong> e <strong>somado na conta de destino</strong>.
+                                    Não será contabilizado como entrada nem saída no fluxo de caixa.
+                                </div>
+                            </div>
+
+                            <div id="erro-mesma-conta" class="login-erro hidden" style="margin:0 24px 16px">
+                                <i class="fas fa-exclamation-circle"></i> Origem e destino não podem ser a mesma conta!
+                            </div>
+
+                            <!-- Comprovantes transferência -->
+                            <div class="upload-section">
+                                <div class="upload-section-title">
+                                    <i class="fas fa-paperclip"></i> Comprovantes
+                                    <span class="upload-hint">Imagem ou PDF — múltiplos arquivos</span>
+                                </div>
+                                <div class="upload-area" id="upload-transf-area" onclick="triggerUpload('upload-transf-input')" ondragover="dragOver(event)" ondrop="dropFiles(event,'upload-transf-input','preview-transf')">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <span>Clique ou arraste arquivos aqui</span>
+                                </div>
+                                <input type="file" id="upload-transf-input" multiple accept="image/*,application/pdf" style="display:none" onchange="onFilesSelected(this,'preview-transf')">
+                                <div id="preview-transf" class="upload-previews"></div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn-primary">
+                                    <i class="fas fa-exchange-alt"></i> Registrar Transferência
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-history"></i> Histórico de Transferências</h3>
+                        </div>
+                        <div id="lista-transferencias" class="table-wrapper"><p class="empty-msg">Carregando...</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── CONTAS FINANCEIRAS ── -->
+            <section id="page-contas" class="page hidden">
+                <div class="contas-layout">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-plus-circle"></i> Gerenciar Contas</h3>
+                        </div>
+                        <form id="form-conta" onsubmit="salvarConta(event)">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Nome da Conta</label>
+                                    <input type="text" id="con-nome" placeholder="Ex: Nubank, Caixa..." required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Saldo Inicial (R$)</label>
+                                    <input type="number" id="con-saldo" step="0.01" min="0" placeholder="0,00">
+                                </div>
+                                <div class="form-group">
+                                    <label>Cor</label>
+                                    <input type="color" id="con-cor" value="#1a56db">
+                                </div>
+                                <div class="form-group">
+                                    <label>Ícone (FontAwesome)</label>
+                                    <select id="con-icone">
+                                        <option value="money-bill-wave">💵 Dinheiro</option>
+                                        <option value="mobile-alt">📱 Mobile/Pix</option>
+                                        <option value="university">🏦 Banco</option>
+                                        <option value="credit-card">💳 Cartão</option>
+                                        <option value="wallet">👛 Carteira</option>
+                                        <option value="piggy-bank">🐷 Poupança</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <input type="hidden" id="con-id">
+                            <div class="form-actions">
+                                <button type="button" onclick="cancelarEdicaoConta()" class="btn-secondary" id="btn-cancelar-con" style="display:none">
+                                    <i class="fas fa-times"></i> Cancelar
+                                </button>
+                                <button type="submit" class="btn-primary">
+                                    <i class="fas fa-save"></i> <span id="btn-con-label">Criar Conta</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header"><h3><i class="fas fa-wallet"></i> Contas Cadastradas</h3></div>
+                        <div id="lista-contas" class="table-wrapper"><p class="empty-msg">Carregando...</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── LANÇAR CAIXA ── -->
+            <section id="page-caixa" class="page hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-plus-circle"></i> Novo Fechamento de Caixa</h3>
+                    </div>
+                    <form id="form-caixa" onsubmit="salvarCaixa(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label><i class="fas fa-calendar"></i> Data</label>
+                                <input type="date" id="cx-data" required>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-cash-register"></i> Nº do Caixa</label>
+                                <select id="cx-numero" required>
+                                    <option value="">Selecione</option>
+                                    <option value="1">Caixa 1</option>
+                                    <option value="2">Caixa 2</option>
+                                    <option value="3">Caixa 3</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-user"></i> Funcionária Responsável</label>
+                                <select id="cx-funcionaria" required>
+                                    <option value="">Selecione</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-users"></i> Qtd. de Clientes</label>
+                                <input type="number" id="cx-clientes" min="0" placeholder="0">
+                            </div>
+                        </div>
+
+                        <div class="secao-titulo green-bg"><i class="fas fa-arrow-up"></i> ENTRADAS</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label><i class="fas fa-mobile-alt"></i> Pix</label>
+                                <input type="number" id="cx-pix" step="0.01" min="0" placeholder="R$ 0,00" oninput="calcularTotais()">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-money-bill-wave"></i> Dinheiro</label>
+                                <input type="number" id="cx-dinheiro" step="0.01" min="0" placeholder="R$ 0,00" oninput="calcularTotais()">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-credit-card"></i> Cartão Crédito</label>
+                                <input type="number" id="cx-credito" step="0.01" min="0" placeholder="R$ 0,00" oninput="calcularTotais()">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-credit-card"></i> Cartão Débito</label>
+                                <input type="number" id="cx-debito" step="0.01" min="0" placeholder="R$ 0,00" oninput="calcularTotais()">
+                            </div>
+                        </div>
+                        <div class="total-box green">
+                            <span>Total Entradas:</span>
+                            <strong id="total-entradas-display">R$ 0,00</strong>
+                        </div>
+
+                        <div class="form-group" style="padding:0 24px;margin-top:8px">
+                            <label><i class="fas fa-comment"></i> Observações</label>
+                            <textarea id="cx-obs" rows="2" placeholder="Observações adicionais..."></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" onclick="limparFormCaixa()" class="btn-secondary">
+                                <i class="fas fa-eraser"></i> Limpar
+                            </button>
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-save"></i> Salvar Fechamento
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ── HISTÓRICO DE CAIXAS ── -->
+            <section id="page-historico" class="page hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-history"></i> Histórico de Caixas</h3>
+                        <div class="filtros">
+                            <input type="date" id="filtro-data-inicio" onchange="filtrarHistorico()">
+                            <input type="date" id="filtro-data-fim" onchange="filtrarHistorico()">
+                            <select id="filtro-caixa" onchange="filtrarHistorico()">
+                                <option value="">Todos os Caixas</option>
+                                <option value="1">Caixa 1</option>
+                                <option value="2">Caixa 2</option>
+                                <option value="3">Caixa 3</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="historico-lista" class="table-wrapper"><p class="empty-msg">Carregando...</p></div>
+                </div>
+            </section>
+
+            <!-- ── RELATÓRIO MENSAL ── -->
+            <section id="page-relatorio" class="page hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-bar"></i> Relatório Mensal</h3>
+                        <div class="filtros">
+                            <select id="rel-mes"></select>
+                            <select id="rel-ano"></select>
+                            <button onclick="gerarRelatorio()" class="btn-primary btn-sm">
+                                <i class="fas fa-search"></i> Gerar
+                            </button>
+                        </div>
+                    </div>
+                    <div id="relatorio-resumo" class="rel-cards hidden"></div>
+                    <div class="rel-charts hidden" id="rel-charts">
+                        <div class="chart-container-big"><canvas id="chart-mensal-barras"></canvas></div>
+                        <div class="chart-container-big"><canvas id="chart-mensal-pizza"></canvas></div>
+                    </div>
+                    <div id="relatorio-tabela" class="table-wrapper hidden"></div>
+                </div>
+            </section>
+
+            <!-- ── FUNCIONÁRIAS ── -->
+            <section id="page-funcionarias" class="page hidden">
+                <div class="funcionarias-layout">
+                    <div class="card">
+                        <div class="card-header"><h3><i class="fas fa-user-plus"></i> Cadastrar Funcionária</h3></div>
+                        <form id="form-funcionaria" onsubmit="salvarFuncionaria(event)">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Nome Completo</label>
+                                    <input type="text" id="func-nome" placeholder="Nome da funcionária" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Salário Mensal (R$)</label>
+                                    <input type="number" id="func-salario" step="0.01" min="0" placeholder="0,00" required>
+                                </div>
+                            </div>
+                            <input type="hidden" id="func-id">
+                            <div class="form-actions">
+                                <button type="button" onclick="cancelarEdicaoFunc()" class="btn-secondary" id="btn-cancelar-func" style="display:none">
+                                    <i class="fas fa-times"></i> Cancelar
+                                </button>
+                                <button type="submit" class="btn-primary">
+                                    <i class="fas fa-save"></i> <span id="btn-func-label">Cadastrar</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-users"></i> Funcionárias Cadastradas</h3>
+                            <div class="filtros">
+                                <select id="func-mes-filtro" onchange="carregarFuncionarias()"></select>
+                                <select id="func-ano-filtro" onchange="carregarFuncionarias()"></select>
+                            </div>
+                        </div>
+                        <div id="lista-funcionarias"><p class="empty-msg">Carregando...</p></div>
+                    </div>
+                </div>
+                <!-- Vale avulso -->
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-hand-holding-usd"></i> Lançar Vale Avulso</h3></div>
+                    <form id="form-vale" onsubmit="salvarVale(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Funcionária</label>
+                                <select id="vale-func-select" required><option value="">Selecione</option></select>
+                            </div>
+                            <div class="form-group">
+                                <label>Valor do Vale (R$)</label>
+                                <input type="number" id="vale-valor" step="0.01" min="0.01" placeholder="0,00" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Data</label>
+                                <input type="date" id="vale-data" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Conta de Origem (opcional)</label>
+                                <select id="vale-conta-select">
+                                    <option value="">Sem débito em conta</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Observação</label>
+                                <input type="text" id="vale-obs" placeholder="Opcional">
+                            </div>
+                        </div>
+                        <!-- Comprovantes vale -->
+                        <div class="upload-section">
+                            <div class="upload-section-title">
+                                <i class="fas fa-paperclip"></i> Comprovante do Vale
+                                <span class="upload-hint">Imagem ou PDF</span>
+                            </div>
+                            <div class="upload-area" id="upload-vale-area" onclick="triggerUpload('upload-vale-input')" ondragover="dragOver(event)" ondrop="dropFiles(event,'upload-vale-input','preview-vale')">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span>Clique ou arraste arquivos aqui</span>
+                            </div>
+                            <input type="file" id="upload-vale-input" multiple accept="image/*,application/pdf" style="display:none" onchange="onFilesSelected(this,'preview-vale')">
+                            <div id="preview-vale" class="upload-previews"></div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-plus"></i> Lançar Vale
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ── BOLETOS ── -->
+            <section id="page-boletos" class="page hidden">
+                <div class="boletos-layout">
+                    <div class="card">
+                        <div class="card-header"><h3><i class="fas fa-plus-circle"></i> Cadastrar Boleto</h3></div>
+                        <form id="form-boleto" onsubmit="salvarBoleto(event)">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Descrição</label>
+                                    <input type="text" id="bol-desc" placeholder="Ex: Aluguel..." required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Valor (R$)</label>
+                                    <input type="number" id="bol-valor" step="0.01" min="0.01" placeholder="0,00" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Vencimento</label>
+                                    <input type="date" id="bol-vencimento" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Categoria</label>
+                                    <select id="bol-categoria">
+                                        <option value="aluguel">Aluguel</option>
+                                        <option value="energia">Energia</option>
+                                        <option value="agua">Água</option>
+                                        <option value="internet">Internet</option>
+                                        <option value="fornecedor">Fornecedor</option>
+                                        <option value="outros">Outros</option>
+                                    </select>
+                                </div>
+                                <div class="form-group checkbox-group">
+                                    <label><input type="checkbox" id="bol-recorrente"> Boleto fixo/recorrente</label>
+                                </div>
+                            </div>
+                            <input type="hidden" id="bol-id">
+                            <div class="form-actions">
+                                <button type="button" onclick="cancelarEdicaoBoleto()" class="btn-secondary" id="btn-cancelar-bol" style="display:none">
+                                    <i class="fas fa-times"></i> Cancelar
+                                </button>
+                                <button type="submit" class="btn-primary">
+                                    <i class="fas fa-save"></i> <span id="btn-bol-label">Cadastrar</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-list"></i> Boletos Cadastrados</h3>
+                            <div class="filtros">
+                                <select id="bol-filtro-status" onchange="carregarBoletos()">
+                                    <option value="">Todos</option>
+                                    <option value="pendente">Pendentes</option>
+                                    <option value="pago">Pagos</option>
+                                    <option value="vencendo">Vencendo em 3 dias</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="lista-boletos"><p class="empty-msg">Carregando...</p></div>
+                        <div class="total-boletos hidden" id="total-boletos-pendentes">
+                            <span>Total Pendente:</span>
+                            <strong id="valor-boletos-pendentes">R$ 0,00</strong>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── CATEGORIAS ── -->
+            <section id="page-categorias" class="page hidden">
+                <div class="categorias-layout">
+                    <div class="card">
+                        <div class="card-header"><h3><i class="fas fa-plus-circle"></i> Nova Categoria de Saída</h3></div>
+                        <form id="form-categoria" onsubmit="salvarCategoria(event)">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Nome da Categoria</label>
+                                    <input type="text" id="cat-nome" placeholder="Ex: Manutenção..." required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Cor</label>
+                                    <input type="color" id="cat-cor" value="#1a56db">
+                                </div>
+                                <div class="form-group">
+                                    <label>Ícone</label>
+                                    <select id="cat-icone">
+                                        <option value="box-open">📦 Insumos</option>
+                                        <option value="file-invoice-dollar">🧾 Boletos</option>
+                                        <option value="shopping-cart">🛒 Compras</option>
+                                        <option value="hand-holding-usd">💸 Retirada</option>
+                                        <option value="user-tag">👤 Funcionária</option>
+                                        <option value="repeat">🔄 Conta Fixa</option>
+                                        <option value="tools">🔧 Manutenção</option>
+                                        <option value="bolt">⚡ Energia</option>
+                                        <option value="tint">💧 Água</option>
+                                        <option value="wifi">🌐 Internet</option>
+                                        <option value="truck">🚚 Fornecedor</option>
+                                        <option value="ellipsis-h">• Outros</option>
+                                    </select>
+                                </div>
+                                <div class="form-group checkbox-group">
+                                    <label><input type="checkbox" id="cat-vale"> É categoria de Vale de Funcionária</label>
+                                </div>
+                            </div>
+                            <input type="hidden" id="cat-id">
+                            <div class="form-actions">
+                                <button type="button" onclick="cancelarEdicaoCat()" class="btn-secondary" id="btn-cancelar-cat" style="display:none">
+                                    <i class="fas fa-times"></i> Cancelar
+                                </button>
+                                <button type="submit" class="btn-primary">
+                                    <i class="fas fa-save"></i> <span id="btn-cat-label">Criar Categoria</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3><i class="fas fa-tags"></i> Categorias Cadastradas</h3></div>
+                        <div id="lista-categorias"><p class="empty-msg">Carregando...</p></div>
+                    </div>
+                </div>
+            </section>
+
+        </div><!-- /page-content -->
+    </main>
+</div><!-- /app -->
+
+<!-- MODAL DETALHES CAIXA -->
+<div id="modal-caixa" class="modal hidden">
+    <div class="modal-overlay" onclick="fecharModal()"></div>
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3><i class="fas fa-cash-register"></i> Detalhes do Caixa</h3>
+            <button onclick="fecharModal()" class="modal-close"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="modal-caixa-content" class="modal-body"></div>
+    </div>
+</div>
+
+<!-- MODAL DETALHES SAÍDA / TRANSFERÊNCIA -->
+<div id="modal-registro" class="modal hidden">
+    <div class="modal-overlay" onclick="fecharModalRegistro()"></div>
+    <div class="modal-box modal-box-wide">
+        <div class="modal-header">
+            <h3 id="modal-registro-titulo"><i class="fas fa-receipt"></i> Detalhes</h3>
+            <button onclick="fecharModalRegistro()" class="modal-close"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="modal-registro-content" class="modal-body"></div>
+    </div>
+</div>
+
+<!-- MODAL VIEWER COMPROVANTE -->
+<div id="modal-viewer" class="modal hidden">
+    <div class="modal-overlay" onclick="fecharViewer()"></div>
+    <div class="modal-viewer-box">
+        <div class="modal-viewer-header">
+            <span id="viewer-titulo" class="viewer-nome"></span>
+            <div style="display:flex;gap:8px">
+                <button onclick="downloadComprovante()" class="btn-viewer-dl"><i class="fas fa-download"></i> Baixar</button>
+                <button onclick="fecharViewer()" class="modal-close"><i class="fas fa-times"></i></button>
+            </div>
+        </div>
+        <div id="modal-viewer-content" class="modal-viewer-content"></div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="js/comprovantes.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
